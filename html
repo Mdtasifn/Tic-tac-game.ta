@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe Glow</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: blue; /* Background color blue */
+      font-family: Arial, sans-serif;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 10px;
+      position: relative;
+    }
+
+    .cell {
+      width: 120px;
+      height: 120px;
+      background: black;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 60px;
+      color: cyan;
+      cursor: pointer;
+      box-shadow: 0 0 15px cyan, inset 0 0 15px cyan;
+      transition: transform 0.2s;
+    }
+
+    .cell:hover {
+      transform: scale(1.05);
+    }
+
+    .winning-line {
+      position: absolute;
+      height: 6px;
+      background: lime;
+      box-shadow: 0 0 20px lime;
+      transform-origin: left center;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: cyan;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 15px cyan;
+    }
+
+    button:hover {
+      background: lime;
+      box-shadow: 0 0 20px lime;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <div class="board" id="board"></div>
+    <div style="text-align:center;">
+      <button onclick="restartGame()">Restart</button>
+    </div>
+  </div>
+
+  <!-- Winning Sound -->
+  <audio id="winSound" src="https://www.fesliyanstudios.com/play-mp3/4386" preload="auto"></audio>
+
+  <script>
+    const boardEl = document.getElementById("board");
+    const winSound = document.getElementById("winSound");
+    let cells = [];
+    let currentPlayer = "X";
+    let gameOver = false;
+
+    function createBoard() {
+      boardEl.innerHTML = "";
+      cells = [];
+      gameOver = false;
+      currentPlayer = "X";
+
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+        cell.dataset.index = i;
+        cell.addEventListener("click", handleClick);
+        boardEl.appendChild(cell);
+        cells.push(cell);
+      }
+    }
+
+    function handleClick(e) {
+      if (gameOver) return;
+      const cell = e.target;
+      if (cell.textContent !== "") return;
+
+      cell.textContent = currentPlayer;
+      cell.style.color = currentPlayer === "X" ? "cyan" : "magenta";
+
+      if (checkWinner()) {
+        gameOver = true;
+        winSound.play(); // 🎵 play music on win
+        return;
+      }
+
+      currentPlayer = currentPlayer === "X" ? "O" : "X";
+    }
+
+    function checkWinner() {
+      const winPatterns = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+      ];
+
+      for (let pattern of winPatterns) {
+        const [a, b, c] = pattern;
+        if (
+          cells[a].textContent &&
+          cells[a].textContent === cells[b].textContent &&
+          cells[a].textContent === cells[c].textContent
+        ) {
+          drawWinningLine(a, c);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function drawWinningLine(start, end) {
+      const line = document.createElement("div");
+      line.classList.add("winning-line");
+
+      const startCell = cells[start].getBoundingClientRect();
+      const endCell = cells[end].getBoundingClientRect();
+      const boardRect = boardEl.getBoundingClientRect();
+
+      const x1 = startCell.left + startCell.width / 2 - boardRect.left;
+      const y1 = startCell.top + startCell.height / 2 - boardRect.top;
+      const x2 = endCell.left + endCell.width / 2 - boardRect.left;
+      const y2 = endCell.top + endCell.height / 2 - boardRect.top;
+
+      const length = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+      const angle = Math.atan2(y2 - y1, x2 - x1) * (180 / Math.PI);
+
+      line.style.width = length + "px";
+      line.style.left = x1 + "px";
+      line.style.top = y1 + "px";
+      line.style.transform = `rotate(${angle}deg)`;
+
+      boardEl.appendChild(line);
+    }
+
+    function restartGame() {
+      createBoard();
+    }
+
+    createBoard();
+  </script>
+</body>
+</html>
